@@ -168,3 +168,58 @@ Filtered_ames %>%
 # Finally, on this last boxplot, we can see the material of the first layer of the house walls plotted against the price of the houses in Ames,Iowa. There are several types of exterior material (CBlock, AsphShn, ImStucc and Stone) which have very small data values on the dataset. CemntBd (cement) is the material with the highest median and no outliers suggesting that the median is very close to the mean value of house prices containing cement as the wall's first layer material. This suggests that having cement as the wall layer material might be a variable that has significant effect on the house prices in Ames, Iowa.
 
 ```
+
+
+```{r EDA}
+mean_price_neighborhood <- Filtered_ames %>% 
+  group_by(Neighborhood) %>% 
+  mutate(mean_price_neighborhood = mean(price)) %>% 
+  ungroup()
+  
+ggplot(Filtered_ames, aes(x = Neighborhood, y = price)) + 
+  geom_point() + 
+  stat_summary(fun = mean, geom = "point", colour = "deepskyblue", size = 3) + 
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) + 
+  labs(
+    title = "Prices of houses in each neighborhood",
+    subtitle = "Ames, Iowa",
+    y = "Price ($)"
+  )
+
+ggplot(Filtered_ames, aes(x = price, y = Lot.Area)) + 
+  geom_point(alpha = 0.3, colour = "deepskyblue4")
+
+
+mean_price_year <- Filtered_ames %>% 
+  group_by(Year.Built) %>% 
+  summarise(mean_price_year = mean(price))
+
+ggplot(mean_price_year, aes(x = Year.Built, y = mean_price_year)) + 
+  geom_col() + 
+  labs(
+    x = "Year built",
+    y = "Mean price",
+    title = "Mean price of houses for each year built",
+    subtitle = "Ames, Iowa"
+  )
+
+ggplot(Filtered_ames, aes(x = price, y = Total.Bsmt.SF)) + 
+  geom_point()
+
+mean_price_bdrm <- Filtered_ames %>% 
+  group_by(Bedroom.AbvGr) %>% 
+  summarise(mean_price_bdrm = mean(price))
+
+ggplot(mean_price_bdrm, aes(x = Bedroom.AbvGr, y = mean_price_bdrm)) + 
+  geom_col() + 
+  labs(
+    title = "Prices of houses agaisnt number of bedrooms",
+    subtitle = "Ames, Iowa",
+    y = "Mean price",
+    x = "Number of Bedrooms"
+  ) + 
+  scale_y_continuous(labels = label_comma())
+
+
+
+```
