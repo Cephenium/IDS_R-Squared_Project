@@ -101,63 +101,24 @@ Filtered_ames %>%
 
 Filtered_ames %>% 
   ggplot(aes(x = price)) + 
-  geom_histogram(bins = 20) + 
-  theme_bw() + 
-  scale_x_continuous(labels = label_comma()) + 
-  labs(
-    title = "Distribution of the prices of houses",
-    subtitle = "Ames, Iowa",
-    x = "Price ($)",
-    y = "Count",
-  )
+  geom_histogram(bins = 20)
 
 Filtered_ames %>% 
   ggplot(aes(x = price)) + 
-  geom_boxplot() + 
-  theme_bw() + 
-  scale_x_continuous(labels = label_comma()) + 
-  labs(
-    title = "Boxplot showing housing prices",
-    subtitle = "Ames, Iowa",
-    x = "Price ($)",
-  )
+  geom_boxplot()
 
 Filtered_ames %>% 
   ggplot(aes(x = price, y = Lot.Area, colour = MS.SubClass_Cat)) + 
-  geom_point() + 
-  theme_bw() + 
-  scale_x_continuous(labels = label_comma()) + 
-  labs(
-    title = "Price of houses against lot area",
-    subtitle = "Ames, Iowa",
-    x = "Price ($)",
-    y = "Lot area (Square feet)",
-  )
+  geom_point()
 
 Filtered_ames %>% 
   ggplot(aes(y = price, x = Lot.Area, colour = MS.SubClass_Cat)) + 
-  geom_point() + 
-  theme_bw() + 
-  scale_y_continuous(labels = label_comma()) + 
-  labs(
-    title = "Prices of houses against lot area",
-    subtitle = "Ames, Iowa",
-    x = "Lot area (Square feet)",
-    y = "Price ($)",
-  )
+  geom_point()
 
-
+#6
 Filtered_ames %>% 
   ggplot(aes(y = price, x = MS.SubClass, colour = MS.SubClass_Cat)) + 
-  geom_boxplot() + 
-  theme_bw() + 
-  scale_y_continuous(labels = label_comma()) + 
-  labs(
-    title = "Building type against price",
-    subtitle = "Ames, Iowa",
-    x = "Building type",
-    y = "Price ($)",
-  )
+  geom_boxplot()
 
  # +  facet_wrap(~MS.SubClass , scales = "free_y")  #theme(legend.position = "none")
 
@@ -193,65 +154,30 @@ ggplot(aes(y = Neighborhood, x = price)) +
 ```
 
 ```{r Further analysis}
-
+#1
 Filtered_ames %>%
   ggplot(aes(y= Neighborhood, x= price, colour = Neighborhood)) + 
-  geom_boxplot() + 
-  theme_bw() + 
-  scale_x_continuous(labels = label_comma()) + 
-  labs(
-    title = "Prices of houses in each neighbourhood",
-    subtitle = "Ames, Iowa",
-    x = "Price ($)"
-  )
+  geom_boxplot()
 # We can see here a boxplot showing the each neighborhood in the data set with their respective ranges of data against price. We can see that the neighborhood with the highest median price is StoneBr slightly above NridgeHt. As StoneBr has no outliers, it's median value is relatively close to the mean value of house prices in that neighborhood making the average more accurate as in the case of NridgHt the median tends to go towards the outliers, which in this case are upper. The neighborhood with the lowest median is MeadowV and both OldTown and IDOTRR are close to having the lowest house price value.
+#2
 Filtered_ames %>%
   ggplot(aes(y= House.Style, x= price, colour = House.Style)) +
-  geom_boxplot() + 
-  theme_bw() + 
-  scale_x_continuous(labels = label_comma()) + 
-  labs(
-    title = "Price of houses for each house style",
-    subtitle = "Ames, Iowa",
-    x = "Price ($)",
-    y = "House style",
-  )
+  geom_boxplot()
 # We can see on the second graph a boxplot showing each style of house (1 story, 2 story,etc) and how they affect prices. The house style with the highest median price is 2.5Fin around 200,000 and it only has one outlier around 475000 suggesting that a 2.5Fin style of houses makes a substantial increase in the house prices with that characteristic in Ames,Iowa. The house tyle with the lowest meadian is 1.5Unf with also one outlier making the median value quite accurate towards the mean. This suggests that a 1.5Unf house makes a substantial decrease in the house prices with that characteristic in Ames,Iowa. Three of this house styles ( 1.5Fin, 1Story and 2Story) have the most outliers. As these styles are the most common, it suggests that other variables impact the prices of these types of houses leading to the outliers we can see on the graph.
+#5
 Filtered_ames %>%
   ggplot(aes(y= price, x= Foundation, colour = Foundation)) +
-  geom_boxplot() + 
-  theme_bw() + 
-  scale_y_continuous(labels = label_comma()) + 
-  labs(
-    title = "Prices of houses for each type of foundation",
-    subtitle = "Ames, Iowa",
-    x = "Foundation",
-    y = "Price ($)",
-  )
+  geom_boxplot()
 # We can see on this third graph another boxplot showing each foundation type of houses (concrete, stone, wood,etc) and how they range between prices depending on the different type of material used for the foundation of the house. The foundation material with the highest median price was PConc with a median of around 200,000. This foundation has several upper outliers as we can observe reaching even 750,000. This shows us like in the previous examples, that other factors can affect the prices of houses with PConc making the values vary widely. However, the majority of the foundations have a similar median of around 100,000-175,000.
+#3
 Filtered_ames %>%
   ggplot(aes(y= Lot.Config, x= price, colour = Lot.Config)) +
-  geom_boxplot() + 
-  theme_bw() + 
-  scale_x_continuous(labels = label_comma()) + 
-  labs(
-    title = "Price of houses for each type of lot configuration",
-    subtitle = "Ames, Iowa",
-    x = "Price ($)",
-    y = "Lot configuration",
-  )
+  geom_boxplot()
 # On the fourth graph we have a variable that can be very important when seeing changes in price as is Lot.Config meaning in which position the house is built (Corner of a street, in the inside, etc). The lot configuration with the highest median is CulDSac which means that the house is situated at a dead-end turnaround of a street which generally makes the house more quiet and allows to have a higher space on the backyard as there is no house behind. The median for this location is around 200,000, while having outliers reaching around 600,000. The inside location is the one with the highest frequency of houses while FR3 which is generally the worst as it is surrounded by roads is the least common one with minimal appearances in the data set.
+#4
 Filtered_ames %>%
   ggplot(aes(y= Exterior.1st, x= price, colour = Exterior.1st)) +
-  geom_boxplot() + 
-  theme_bw() + 
-  scale_x_continuous(labels = label_comma()) + 
-  labs(
-    title = "Price of houses for each exterior",
-    subtitle = "Ames, Iowa",
-    x = "Exterior type",
-    y = "Price ($)",
-  )
+  geom_boxplot()
 # Finally, on this last boxplot, we can see the material of the first layer of the house walls plotted against the price of the houses in Ames,Iowa. There are several types of exterior material (CBlock, AsphShn, ImStucc and Stone) which have very small data values on the dataset. CemntBd (cement) is the material with the highest median and no outliers suggesting that the median is very close to the mean value of house prices containing cement as the wall's first layer material. This suggests that having cement as the wall layer material might be a variable that has significant effect on the house prices in Ames, Iowa.
 
 ```
@@ -286,7 +212,7 @@ ggplot(Filtered_ames, aes(x = price, y = Lot.Area)) +
   theme_bw() + 
   scale_x_continuous(labels = label_comma())
 
-
+#7
 mean_price_year <- Filtered_ames %>% 
   group_by(Year.Built) %>% 
   summarise(mean_price_year = mean(price))
