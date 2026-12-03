@@ -188,15 +188,25 @@ mean_price_neighborhood <- Filtered_ames %>%
 ggplot(Filtered_ames, aes(x = Neighborhood, y = price)) + 
   geom_point() + 
   stat_summary(fun = mean, geom = "point", colour = "deepskyblue", size = 3) + 
+  theme_bw() + 
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) + 
   labs(
     title = "Prices of houses in each neighborhood",
     subtitle = "Ames, Iowa",
     y = "Price ($)"
-  )
+  ) + 
+  scale_y_continuous(labels = label_comma())
 
 ggplot(Filtered_ames, aes(x = price, y = Lot.Area)) + 
-  geom_point(alpha = 0.3, colour = "deepskyblue4")
+  geom_point(alpha = 0.3, colour = "deepskyblue4") + 
+  labs(
+    title = "Prices of houses against lot area",
+    subtitle = "Ames, Iowa",
+    y = "Lot area",
+    x = "Price ($)"
+  ) + 
+  theme_bw() + 
+  scale_x_continuous(labels = label_comma())
 
 
 mean_price_year <- Filtered_ames %>% 
@@ -207,13 +217,21 @@ ggplot(mean_price_year, aes(x = Year.Built, y = mean_price_year)) +
   geom_col() + 
   labs(
     x = "Year built",
-    y = "Mean price",
+    y = "Mean price ($)",
     title = "Mean price of houses for each year built",
     subtitle = "Ames, Iowa"
-  )
+  ) + 
+  theme_bw()
 
 ggplot(Filtered_ames, aes(x = price, y = Total.Bsmt.SF)) + 
-  geom_point()
+  geom_point() + 
+  labs(
+    title = "Price against basement size",
+    subtitle = "Ames, Iowa",
+    x = "Price ($)",
+    y = "Basement area (Square foot)"
+  ) + 
+  theme_bw()
 
 mean_price_bdrm <- Filtered_ames %>% 
   group_by(Bedroom.AbvGr) %>% 
@@ -224,10 +242,11 @@ ggplot(mean_price_bdrm, aes(x = Bedroom.AbvGr, y = mean_price_bdrm)) +
   labs(
     title = "Prices of houses agaisnt number of bedrooms",
     subtitle = "Ames, Iowa",
-    y = "Mean price",
+    y = "Mean price ($)",
     x = "Number of Bedrooms"
   ) + 
-  scale_y_continuous(labels = scales::label_comma())
+  scale_y_continuous(labels = label_comma()) + 
+  theme_bw()
 
 
 
