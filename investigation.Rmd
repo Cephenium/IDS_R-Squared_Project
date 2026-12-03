@@ -17,7 +17,7 @@ knitr::opts_chunk$set(echo = TRUE)
 ```{r load-lib, message = FALSE}
 library(tidyverse)
 # Add any other libraries here
-
+library(tidymodels)
 
 ```
 
@@ -34,17 +34,6 @@ load("~/IDS_R-Squared_Project/data/ames.rda")
 ```{r Clean-data}
 # clean your data 
 Filtered_ames <- ames %>% 
-  #removing columns with little data and irrelevant or extra data
-  select(!c( 
-             Bsmt.Exposure , 
-             BsmtFin.Type.1 , 
-             BsmtFin.SF.1 , 
-             BsmtFin.Type.2 , 
-             BsmtFin.SF.2 , 
-             Bsmt.Unf.SF , 
-             Garage.Cars , 
-             Pool.Area , 
-             Pool.QC       )) %>% 
   #changing 3 digit code to character data (more descriptive)
    mutate(
      
@@ -68,9 +57,28 @@ Filtered_ames <- ames %>%
      )
   
 )  %>%
+  
+  #removing columns with little data and irrelevant or extra data
+  select(!c( PID,
+             Order,
+             MS.SubClass,
+             Bsmt.Exposure , 
+             BsmtFin.Type.1 , 
+             BsmtFin.SF.1 , 
+             BsmtFin.Type.2 , 
+             BsmtFin.SF.2 , 
+             Bsmt.Unf.SF , 
+             Garage.Cars , 
+             Pool.Area , 
+             Pool.QC,
+             Alley,
+             Misc.Feature,
+             Fence,
+             Fireplace.Qu 
+             )) %>% 
 
 #Removing weird or wrong data
-filter(Lot.Area < 100000 )
+  filter(Lot.Area < 100000 )
 
 #removing extra columns post processing that my not be required
 
@@ -80,6 +88,14 @@ filter(Lot.Area < 100000 )
 
 
 ```
+
+```{r split-data}
+set.seed(1)
+Filtered_ames_split <- initial_split(Filtered_ames)
+Filtered_ames_train <- training(Filtered_ames_split)
+Filtered_ames_test  <- testing(Filtered_ames_split)
+```
+
 
 
 ```{r Initial-analysis}
@@ -219,6 +235,48 @@ ggplot(mean_price_bdrm, aes(x = Bedroom.AbvGr, y = mean_price_bdrm)) +
     x = "Number of Bedrooms"
   ) + 
   scale_y_continuous(labels = scales::label_comma())
+
+
+
+```
+
+
+``` {r Regression model}
+
+Filtered_ames_recipe <- recipe(
+  price ~ .,
+  data = Filtered_ames_train
+  )  %>%
+  step_mutate(across(all_numeric_predictors() & where(is.integer), as.factor)%>%
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_dummy(all_nominal_predictors())
+
+
+Filtered_ames_model <- linear_reg() %>% 
+  set_engine("lm")
+
+Filtered_ames_wflow <- workflow() %>% 
+  add_model(Filtered_ames_model) %>% 
+  add_recipe(Filtered_ames_recipe)
+
+
+Filtered_ames_fit <- Filtered_ames_wflow %>% 
+  fit(data = Filtered_ames_train)
+
+
+Filtered_ames_predict <- predict(Filtered_ames_fit, Filtered_ames_test , type = "numeric") %>%
+  bind_cols(Filtered_ames_test)
+
+
+Filtered_ames_predict %>%
+  roc_curve(
+    truth = price,
+    ,
+    event_level = "second"
+  ) %>%
+  autoplot()
+
+
 
 
 
