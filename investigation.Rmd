@@ -313,7 +313,7 @@ ggplot(Filtered_ames_predict, aes(x = price, y = .pred)) +
     y = "Predicted Price",
     title = "Actual vs. Predicted Price on Test Set"
   )
-
+tidy(Filtered_ames_fit)
 summary(Filtered_ames_predict)
 
 
