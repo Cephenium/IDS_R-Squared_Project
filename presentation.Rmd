@@ -1,6 +1,6 @@
 ---
-title: "Factors Affecting Rent Prices"
-subtitle: "How certain major factors affect rent"
+title: "Factors Affecting Housing Price"
+subtitle: "How certain major factors affect House Price"
 author: "R-Squared <br> Aarnav, Patrick , Miguel"
 institute: "University of Edinburgh"
 date: "`r Sys.Date()`"
@@ -44,17 +44,6 @@ knitr::opts_chunk$set(fig.retina = 3, dpi = 300, fig.width = 6, fig.asp = 0.618,
 load("~/IDS_R-Squared_Project/data/ames.rda")
 # clean your data 
 Filtered_ames <- ames %>% 
-  #removing columns with little data and irrelevant or extra data
-  select(!c( 
-             Bsmt.Exposure , 
-             BsmtFin.Type.1 , 
-             BsmtFin.SF.1 , 
-             BsmtFin.Type.2 , 
-             BsmtFin.SF.2 , 
-             Bsmt.Unf.SF , 
-             Garage.Cars , 
-             Pool.Area , 
-             Pool.QC       )) %>% 
   #changing 3 digit code to character data (more descriptive)
    mutate(
      
@@ -78,17 +67,32 @@ Filtered_ames <- ames %>%
      )
   
 )  %>%
+  
+  #removing columns with little data and irrelevant or extra data
+  select(!c( PID,
+             Order,
+             Bsmt.Exposure , 
+             BsmtFin.Type.1 , 
+             BsmtFin.SF.1 , 
+             BsmtFin.Type.2 , 
+             BsmtFin.SF.2 , 
+             Bsmt.Unf.SF , 
+             Garage.Cars , 
+             Pool.Area , 
+             Pool.QC,
+             Alley,
+             Misc.Feature,
+             Fence,
+             Fireplace.Qu,
+             MS.SubClass
+             )) %>% 
 
 #Removing weird or wrong data
-filter(Lot.Area < 100000 )
+  filter(Lot.Area < 100000 )
 
 #removing extra columns post processing that my not be required
 
 # %>%  select(!c(MS.SubClass))
-
-
-
-
 
 ```
 
@@ -108,8 +112,8 @@ class: center, top
 
 ## About our dataset
 
-###Dataset:  	Housing prices in Ames, Iowa
-- Data form 2006 to 2010
+### Dataset:  	Housing prices in Ames, Iowa
+- Data from 2006 to 2010
 - 2.5+ thousand data points
 ]
 
@@ -121,17 +125,18 @@ class: inverse, center, middle
 
 ## Our Research Question!
 
-#How do different factors influence the price of houses in Ames, Iowa?
+# How do different factors influence the price of houses in Ames, Iowa?
 
 ---
 
-##Initial EDA
+## Initial EDA
 
 .pull-left[
 ```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
 Filtered_ames %>%
   ggplot(aes(x= price, y= Foundation, colour = Foundation)) +
-  geom_boxplot()
+  geom_boxplot()+
+  theme(legend.position = "none")
 ```
 
 ]
@@ -139,7 +144,8 @@ Filtered_ames %>%
 ```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
 Filtered_ames %>%
   ggplot(aes(y= House.Style, x= price, colour = House.Style)) +
-  geom_boxplot()
+  geom_boxplot()+
+  theme(legend.position = "none")
 ```
 
 ]
@@ -153,7 +159,8 @@ class:  middle, center
 ```{r warning=FALSE, out.width="75%", fig.width=6, echo=FALSE}
 Filtered_ames %>%
   ggplot(aes(y= Neighborhood, x= price, colour = Neighborhood)) + 
-  geom_boxplot() + theme(legend.position = "none")
+  geom_boxplot() +
+  theme(legend.position = "none")
 ```
 ]
 
@@ -170,7 +177,8 @@ Filtered_ames %>%
 ```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
 Filtered_ames %>%
   ggplot(aes(y= Lot.Config, x= price, colour = Lot.Config)) +
-  geom_boxplot()
+  geom_boxplot()+
+  theme(legend.position = "none")
 ```
 
 ]
@@ -178,7 +186,8 @@ Filtered_ames %>%
 ```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
 Filtered_ames %>%
   ggplot(aes(y= Exterior.1st, x= price, colour = Exterior.1st)) +
-  geom_boxplot()
+  geom_boxplot()+
+  theme(legend.position = "none")
 ```
 ]
 ---
@@ -199,7 +208,8 @@ ggplot(mean_price_year, aes(x = Year.Built, y = mean_price_year)) +
     title = "Mean price of houses for each year built",
     subtitle = "Ames, Iowa"
   ) + 
-  theme_bw()
+  theme_bw()+
+  theme(legend.position = "none")
 ```
 ]
 
@@ -211,7 +221,7 @@ ggplot(mean_price_year, aes(x = Year.Built, y = mean_price_year)) +
 ]
 
 ---
-#Linear Model
+# Linear Model
 .right-column[ 
 ```{r split-data , echo=FALSE}
 set.seed(1)
@@ -226,12 +236,12 @@ Filtered_ames_recipe <- recipe(
   price ~ .,
   data = Filtered_ames_train
   )  %>%
-  step_mutate(across(all_numeric_predictors() & where(is.integer), as.factor))%>%
+#  step_mutate(across(all_numeric_predictors() & where(is.integer), as.factor))%>%
   step_impute_mode(all_nominal_predictors()) %>%
   step_impute_median(all_numeric_predictors()) %>%
   step_dummy(all_nominal_predictors())
 
-
+ 
 Filtered_ames_model <- linear_reg() %>% 
   set_engine("lm")
 
@@ -252,7 +262,7 @@ Filtered_ames_predict <- predict(Filtered_ames_fit, Filtered_ames_test , type = 
 #  select(price, .pred) %>%
 #  head(10)
 
-ames_folds <- vfold_cv(Filtered_ames_train, v = 100)
+ames_folds <- vfold_cv(Filtered_ames_train, v = 10)
 
 cv_results <- fit_resamples(
   Filtered_ames_wflow,
@@ -296,4 +306,17 @@ ggplot(Filtered_ames_predict, aes(x = price, y = .pred)) +
 collect_metrics(cv_results)
 ```
 
-###Current limitations
+### Current limitations
+
+
+---
+
+# Conclusion
+
+---
+class: center, middle
+
+# Thank you for your attention
+
+## Any Questions?
+
