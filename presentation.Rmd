@@ -1,5 +1,5 @@
 ---
-title: "Factors Affecting Housing Price"
+title: "Factors Affecting House Prices" 
 subtitle: "How certain major factors affect House Price"
 author: "R-Squared <br> Aarnav, Patrick , Miguel"
 institute: "University of Edinburgh"
