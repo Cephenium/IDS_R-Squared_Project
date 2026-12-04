@@ -64,61 +64,60 @@ class: inverse, center, middle
 ## Our Research Question!
 
 # How do different factors influence the price of houses in Ames, Iowa?
-
----
-
-## Initial EDA
-
-.pull-left[
-&lt;img src="presentation_files/figure-html/unnamed-chunk-2-1.png" alt="" width="100%" /&gt;
-
-]
-.pull-right[
-&lt;img src="presentation_files/figure-html/unnamed-chunk-3-1.png" alt="" width="100%" /&gt;
-
-]
-
 ---
 
 class:  middle, center
 
-# More EDA
+# Explorotory Data Analysis
 .right-column[ 
-&lt;img src="presentation_files/figure-html/unnamed-chunk-4-1.png" alt="" width="75%" /&gt;
+&lt;img src="presentation_files/figure-html/unnamed-chunk-2-1.png" alt="" width="75%" /&gt;
 ]
 
 .left-column[ 
-## about this graph
-- 1
-- 2
-- 3
+This graph shows the the plot of prices per neighborhood
 ]
----
 
-# EDA 
+
+---
+class: center
+## Explorotory Data Analysis
+
+.pull-left[
+&lt;img src="presentation_files/figure-html/unnamed-chunk-3-1.png" alt="" width="100%" /&gt;
+
+]
+.pull-right[
+&lt;img src="presentation_files/figure-html/unnamed-chunk-4-1.png" alt="" width="100%" /&gt;
+
+]
+
+---
+class: center
+# Explorotory Data Analysis 
 .pull-left[
 &lt;img src="presentation_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%" /&gt;
+This plot shows the price based on the Location of the lot (Location in the neighbourhood)
 
 ]
 .pull-right[
 &lt;img src="presentation_files/figure-html/unnamed-chunk-6-1.png" alt="" width="100%" /&gt;
+
+The price of the house depending on the Exterior of the house
 ]
 ---
-
-# Final EDA
+class: center
+# Explorotory Data Analysis
 
 .right-column[ 
 &lt;img src="presentation_files/figure-html/unnamed-chunk-7-1.png" alt="" width="75%" /&gt;
 ]
 
 .left-column[ 
-## about this graph
-- 1
-- 2
-- 3
+## This plot shows the  average prices per year built
 ]
 
 ---
+class: center
 # Linear Model
 .right-column[ 
 
@@ -129,15 +128,14 @@ class:  middle, center
 ]
 
 .left-column[ 
-## about this graph
-- 1
-- 2
-- 3
+### Plot of Actual price against Predicted price
+
+The graph shows the line of best fit it shows that the current model has a bias to predict a price lower than actual price when the price is high and higher when the price is slightly higher.
 ]
 
 
 ---
-
+class: center
 # Extra info on linear model 
 
 ```
@@ -150,10 +148,12 @@ class:  middle, center
 ```
 
 ### Current limitations
+We still see that RSQ value is 0.7996 so the model explains 79.99% (~ 80%)of the data which is good but not high enough.
 
+There are many variables that have a lot of N/A data where we removed the data but some may be able to explain the prices better.
 
 ---
-
+class: center, Middle
 # Conclusion
 
 ---

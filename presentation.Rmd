@@ -133,10 +133,28 @@ class: inverse, center, middle
 ## Our Research Question!
 
 # How do different factors influence the price of houses in Ames, Iowa?
-
 ---
 
-## Initial EDA
+class:  middle, center
+
+# Explorotory Data Analysis
+.right-column[ 
+```{r warning=FALSE, out.width="75%", fig.width=6, echo=FALSE}
+Filtered_ames %>%
+  ggplot(aes(y= Neighborhood, x= price, colour = Neighborhood)) + 
+  geom_boxplot() +
+  theme(legend.position = "none")
+```
+]
+
+.left-column[ 
+This graph shows the the plot of prices per neighborhood
+]
+
+
+---
+class: center
+## Explorotory Data Analysis
 
 .pull-left[
 ```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
@@ -158,28 +176,8 @@ Filtered_ames %>%
 ]
 
 ---
-
-class:  middle, center
-
-# More EDA
-.right-column[ 
-```{r warning=FALSE, out.width="75%", fig.width=6, echo=FALSE}
-Filtered_ames %>%
-  ggplot(aes(y= Neighborhood, x= price, colour = Neighborhood)) + 
-  geom_boxplot() +
-  theme(legend.position = "none")
-```
-]
-
-.left-column[ 
-## about this graph
-- 1
-- 2
-- 3
-]
----
-
-# EDA 
+class: center
+# Explorotory Data Analysis 
 .pull-left[
 ```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
 Filtered_ames %>%
@@ -187,6 +185,7 @@ Filtered_ames %>%
   geom_boxplot()+
   theme(legend.position = "none")
 ```
+This plot shows the price based on the Location of the lot (Location in the neighbourhood)
 
 ]
 .pull-right[
@@ -196,10 +195,12 @@ Filtered_ames %>%
   geom_boxplot()+
   theme(legend.position = "none")
 ```
+
+The price of the house depending on the Exterior of the house
 ]
 ---
-
-# Final EDA
+class: center
+# Explorotory Data Analysis
 
 .right-column[ 
 ```{r warning=FALSE, out.width="75%", fig.width=6, echo=FALSE}
@@ -221,13 +222,11 @@ ggplot(mean_price_year, aes(x = Year.Built, y = mean_price_year)) +
 ]
 
 .left-column[ 
-## about this graph
-- 1
-- 2
-- 3
+## This plot shows the  average prices per year built
 ]
 
 ---
+class: center
 # Linear Model
 .right-column[ 
 ```{r split-data , echo=FALSE}
@@ -298,15 +297,14 @@ ggplot(Filtered_ames_predict, aes(x = price, y = .pred)) +
 ]
 
 .left-column[ 
-## about this graph
-- 1
-- 2
-- 3
+### Plot of Actual price against Predicted price
+
+The graph shows the line of best fit it shows that the current model has a bias to predict a price lower than actual price when the price is high and higher when the price is slightly higher.
 ]
 
 
 ---
-
+class: center
 # Extra info on linear model 
 ``` {r Regression model data , echo=FALSE , warning=FALSE, out.width="75%", fig.width=6}
 
@@ -314,10 +312,12 @@ collect_metrics(cv_results)
 ```
 
 ### Current limitations
+We still see that RSQ value is 0.7996 so the model explains 79.99% (~ 80%)of the data which is good but not high enough.
 
+There are many variables that have a lot of N/A data where we removed the data but some may be able to explain the prices better.
 
 ---
-
+class: center, Middle
 # Conclusion
 
 ---
