@@ -13,6 +13,7 @@ output:
       highlightStyle: github
       highlightLines: true
       countIncrementalSlides: false
+      self_contained: true
       
 ---
 
@@ -99,169 +100,200 @@ style_xaringan(
 )
 ```
 
-class: center, middle
+class: center, top
+
+#  Introduction
+
+.left[
+
+## About our dataset
+
+###Dataset:  	Housing prices in Ames, Iowa
+- Data form 2006 to 2010
+- 2.5+ thousand data points
+]
+
+
+---
+
+class: inverse, center, middle
+
 
 ## Our Research Question!
 
 #How do different factors influence the price of houses in Ames, Iowa?
 
-
 ---
 
-class: inverse, center, middle
-
-# Introduction
-
----
-
-# Hello World
-
-- Click the `Knit` button to compile your presentation
-
-- Make sure to commit and push all resulting files to your GitHub repo
-
----
-
-class: inverse, middle, center
-
-# Using xaringan
-
----
-
-# xaringan
-
-- The presentation is created using the `xaringan` package
-
-- Use `---` to separate slides and `--` for incremental builds
-
---
-
-- Like this
-
----
-
-# Layouts
-
-You can use plain text
-
-- or bullet points
+##Initial EDA
 
 .pull-left[
-or text in two columns $^*$
-]
-.pull-right[
-- like
-- this
-]
-
-.footnote[
-[*] And add footnotes
-]
-
----
-
-# Code
-
-```{r boring-regression}
-# a boring regression
-model <- lm(dist ~ speed, data = cars)
-tidy(model)
-glance(model)
+```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
+Filtered_ames %>%
+  ggplot(aes(x= price, y= Foundation, colour = Foundation)) +
+  geom_boxplot()
 ```
 
----
-
-# Plots
-
-```{r recode-species, echo = FALSE}
-# In this chunk I'm doing a bunch of analysis that I don't want to present 
-# in my slides. But I need the resulting data frame for a plot I want to present.
-iris_modified <- iris %>%
-  mutate(Species = fct_other(Species, keep = "setosa"))
-```
-
-```{r plot-iris, echo = FALSE}
-# Code hidden with echo = FALSE
-# Uses modified iris dataset from previous chunk
-# Play around with height and width until you're happy with the look
-ggplot(data = iris_modified, mapping = aes(x = Sepal.Width, y = Sepal.Length, color = Species)) +
-  geom_point() + 
-  theme_minimal() # theme options: https://ggplot2.tidyverse.org/reference/ggtheme.html
-```
-
----
-
-## Plot and text
-
-.pull-left[
-- Some text
-- goes here
 ]
 .pull-right[
 ```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
-# see how I changed out.width and fig.width from defaults
-# to make the figure bigger
-ggplot(penguins, aes(x = bill_length_mm, y = species, color = species)) +
-  geom_boxplot() +
-  theme_minimal()
+Filtered_ames %>%
+  ggplot(aes(y= House.Style, x= price, colour = House.Style)) +
+  geom_boxplot()
 ```
+
 ]
 
 ---
 
-# Tables
+class:  middle, center
 
-If you want to generate a table, make sure it is in the HTML format (instead of Markdown or other formats), e.g.,
-
-```{r iris-table, echo = FALSE}
-kable(head(iris), format = "html")
+# More EDA
+.right-column[ 
+```{r warning=FALSE, out.width="75%", fig.width=6, echo=FALSE}
+Filtered_ames %>%
+  ggplot(aes(y= Neighborhood, x= price, colour = Neighborhood)) + 
+  geom_boxplot() + theme(legend.position = "none")
 ```
+]
+
+.left-column[ 
+## about this graph
+- 1
+- 2
+- 3
+]
+---
+
+# EDA 
+.pull-left[
+```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
+Filtered_ames %>%
+  ggplot(aes(y= Lot.Config, x= price, colour = Lot.Config)) +
+  geom_boxplot()
+```
+
+]
+.pull-right[
+```{r warning=FALSE, out.width="100%", fig.width=4, echo=FALSE}
+Filtered_ames %>%
+  ggplot(aes(y= Exterior.1st, x= price, colour = Exterior.1st)) +
+  geom_boxplot()
+```
+]
+---
+
+# Final EDA
+
+.right-column[ 
+```{r warning=FALSE, out.width="75%", fig.width=6, echo=FALSE}
+mean_price_year <- Filtered_ames %>% 
+  group_by(Year.Built) %>% 
+  summarise(mean_price_year = mean(price))
+
+ggplot(mean_price_year, aes(x = Year.Built, y = mean_price_year)) + 
+  geom_col() + 
+  labs(
+    x = "Year built",
+    y = "Mean price ($)",
+    title = "Mean price of houses for each year built",
+    subtitle = "Ames, Iowa"
+  ) + 
+  theme_bw()
+```
+]
+
+.left-column[ 
+## about this graph
+- 1
+- 2
+- 3
+]
+
+---
+#Linear Model
+.right-column[ 
+```{r split-data , echo=FALSE}
+set.seed(1)
+Filtered_ames_split <- initial_split(Filtered_ames)
+Filtered_ames_train <- training(Filtered_ames_split)
+Filtered_ames_test  <- testing(Filtered_ames_split)
+```
+
+``` {r Regression model , echo=FALSE , warning=FALSE, include = FALSE}
+
+Filtered_ames_recipe <- recipe(
+  price ~ .,
+  data = Filtered_ames_train
+  )  %>%
+  step_mutate(across(all_numeric_predictors() & where(is.integer), as.factor))%>%
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_dummy(all_nominal_predictors())
+
+
+Filtered_ames_model <- linear_reg() %>% 
+  set_engine("lm")
+
+Filtered_ames_wflow <- workflow() %>% 
+  add_model(Filtered_ames_model) %>% 
+  add_recipe(Filtered_ames_recipe)
+
+
+Filtered_ames_fit <- Filtered_ames_wflow %>% 
+  fit(data = Filtered_ames_train)
+
+
+Filtered_ames_predict <- predict(Filtered_ames_fit, Filtered_ames_test , type = "numeric") %>%
+  bind_cols(Filtered_ames_test)
+
+
+#Filtered_ames_predict %>%
+#  select(price, .pred) %>%
+#  head(10)
+
+ames_folds <- vfold_cv(Filtered_ames_train, v = 100)
+
+cv_results <- fit_resamples(
+  Filtered_ames_wflow,
+  resamples = ames_folds,
+  metrics = metric_set(rmse, mae, rsq)
+)
+```
+
+``` {r Regression model plot , echo=FALSE , warning=FALSE, out.width="75%", fig.width=6}
+
+ggplot(Filtered_ames_predict, aes(x = price, y = .pred)) +
+  geom_point(alpha = 0.5) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  labs(
+    x = "Actual Price",
+    y = "Predicted Price",
+    title = "Actual vs. Predicted Price on Test Set"
+  )
+
+
+#tidy(Filtered_ames_fit)
+#summary(Filtered_ames_predict)
+
+
+```
+]
+
+.left-column[ 
+## about this graph
+- 1
+- 2
+- 3
+]
+
 
 ---
 
-# Images
+# Extra info on linear model 
+``` {r Regression model data , echo=FALSE , warning=FALSE, out.width="75%", fig.width=6}
 
-```{r castle, echo = FALSE, out.width = "55%", fig.align = "center", fig.cap = "Image credit: Photo by Jörg Angeli on Unsplash."}
-include_graphics("img/edinburgh-castle.jpg")
+collect_metrics(cv_results)
 ```
 
-Or you can also include a full page image. See next slide.
-
----
-
-
-class: inverse, center, middle
-background-image: url(img/edinburgh-castle.jpg)
-background-size: contain
----
-
-# Math Expressions
-
-You can write LaTeX math expressions inside a pair of dollar signs, e.g. &#36;\alpha+\beta$ renders $\alpha+\beta$. You can use the display style with double dollar signs:
-
-```
-$$\bar{X}=\frac{1}{n}\sum_{i=1}^nX_i$$
-```
-
-$$\bar{X}=\frac{1}{n}\sum_{i=1}^nX_i$$
-
-Limitations:
-
-1. The source code of a LaTeX math expression must be in one line, unless it is inside a pair of double dollar signs, in which case the starting `$$` must appear in the very beginning of a line, followed immediately by a non-space character, and the ending `$$` must be at the end of a line, led by a non-space character;
-
-1. There should not be spaces after the opening `$` or before the closing `$`.
-
-1. Math does not work on the title slide (see [#61](https://github.com/yihui/xaringan/issues/61) for a workaround).
-
----
-
-# Feeling adventurous?
-
-- Want to find out more about `xaringan`? See https://slides.yihui.name/xaringan/#1.
-
-- You are welcome to use the default styling of the slides. In fact, that's what I expect majority of you will do. You will differentiate yourself with the content of your presentation.
-
-- But some of you might want to play around with slide styling. The 
-`xaringanthemer` provides some solutions for this that: https://pkg.garrickadenbuie.com/xaringanthemer.
-
-- And if you want more bells and whistles, there is also `xaringanExtra`: https://pkg.garrickadenbuie.com/xaringanExtra.
+###Current limitations
