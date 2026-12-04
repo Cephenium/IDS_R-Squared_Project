@@ -84,7 +84,14 @@ Filtered_ames <- ames %>%
              Misc.Feature,
              Fence,
              Fireplace.Qu,
-             MS.SubClass
+             MS.SubClass,
+             Garage.Cond,
+             Garage.Qual,
+             Garage.Finish,
+             Garage.Type,
+             Bsmt.Cond,
+             Bsmt.Qual,
+             
              )) %>% 
 
 #Removing weird or wrong data
@@ -237,7 +244,7 @@ Filtered_ames_recipe <- recipe(
   data = Filtered_ames_train
   )  %>%
 #  step_mutate(across(all_numeric_predictors() & where(is.integer), as.factor))%>%
-  step_impute_mode(all_nominal_predictors()) %>%
+#  step_impute_mode(all_nominal_predictors()) %>%
   step_impute_median(all_numeric_predictors()) %>%
   step_dummy(all_nominal_predictors())
 
